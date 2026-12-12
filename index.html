@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Progetti e Scadenze</title>
+<meta name="theme-color" content="#1d4f8f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+html,body{margin:0}
+
+/* Layout: tavolo da disegno diviso in due — commesse con attività a sinistra, calendario mensile a destra; su telefono si impilano */
+:root{
+  --bg:#eceff3; --surface:#ffffff; --sunk:#f5f7f9; --ink:#17212c; --muted:#5b6876; --line:#d3dae2;
+  --accent:#1d4f8f; --accent-ink:#ffffff; --accent-soft:#dfe8f4;
+  --late:#b3261e; --late-soft:#fbe8e6; --ok:#2b7a4b;
+  --c0:#1f6fb2; --c1:#c45a1c; --c2:#2e8a57; --c3:#8a43a8; --c4:#b08300; --c5:#c0392b; --c6:#00918f; --c7:#8f4a26; --c8:#4f5fbf; --c9:#c2185b;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161c; --surface:#19212a; --sunk:#141b22; --ink:#e4e9ef; --muted:#97a4b2; --line:#2c3743;
+    --accent:#7fb0ec; --accent-ink:#0d1621; --accent-soft:#1d2d42;
+    --late:#ff8a7d; --late-soft:#3a1d1b; --ok:#6fcf97;
+    --c0:#4a90d6; --c1:#d97232; --c2:#3fa56f; --c3:#a86fca; --c4:#b38a12; --c5:#e0566f; --c6:#22a6a8; --c7:#b8703f; --c8:#8f9cf0; --c9:#f06fa0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161c; --surface:#19212a; --sunk:#141b22; --ink:#e4e9ef; --muted:#97a4b2; --line:#2c3743;
+  --accent:#7fb0ec; --accent-ink:#0d1621; --accent-soft:#1d2d42;
+  --late:#ff8a7d; --late-soft:#3a1d1b; --ok:#6fcf97;
+  --c0:#4a90d6; --c1:#d97232; --c2:#3fa56f; --c3:#a86fca; --c4:#b38a12; --c5:#e0566f; --c6:#22a6a8; --c7:#b8703f; --c8:#8f9cf0; --c9:#f06fa0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:18px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Testata */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.top h1{font-family:var(--f-display);font-weight:700;font-size:2rem;line-height:1;letter-spacing:.01em;margin:0;text-wrap:balance}
+.top .sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 14px;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* Striscia di stato */
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:baseline;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:.88rem;color:var(--muted)}
+.chip b{font-family:var(--f-mono);font-weight:500;font-size:1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.chip.late b{color:var(--late)}
+.chip.late{border-color:color-mix(in srgb,var(--late) 40%,var(--line))}
+
+.notice{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:16px 18px;color:var(--muted)}
+.notice b{color:var(--ink)}
+
+/* Griglia principale */
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.colhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.colhead h2{font-family:var(--f-display);font-weight:600;font-size:1.05rem;text-transform:uppercase;letter-spacing:.08em;margin:0;color:var(--muted)}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted)}
+
+/* Nuova commessa */
+.newproj{display:flex;flex-wrap:wrap;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.newproj input{flex:1 1 160px;min-width:0}
+.field{border:1px solid var(--line);background:var(--sunk);border-radius:6px;padding:7px 10px}
+
+/* Commessa */
+.proj{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:var(--r);overflow:hidden}
+.phead{display:flex;align-items:center;gap:10px;padding:10px 12px 8px 14px}
+.pname{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.pname b{font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-height:1.1}
+.pname .client{color:var(--muted);font-size:.88rem}
+.pcount{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.iconbtn{border:0;background:transparent;color:var(--muted);border-radius:6px;padding:4px 8px;font-size:.85rem}
+.iconbtn:hover{background:var(--sunk);color:var(--ink)}
+.iconbtn.danger{color:var(--late)}
+.iconbtn.confirm{background:var(--late);color:#fff}
+
+.tasks{list-style:none;margin:0;padding:0 0 4px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:5px 10px 5px 14px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.task input[type=checkbox]{width:17px;height:17px;accent-color:var(--pc);margin:0}
+.ttitle{border:0;background:transparent;padding:4px 2px;border-radius:4px;min-width:0;width:100%;text-overflow:ellipsis}
+.ttitle:hover{background:var(--sunk)}
+.tdate{border:1px solid transparent;background:transparent;border-radius:6px;padding:3px 6px;font-family:var(--f-mono);font-size:.78rem;color:var(--muted);width:8.6rem;max-width:36vw}
+.tdate:hover{border-color:var(--line)}
+.task.late .tdate{color:var(--late);background:var(--late-soft)}
+.task.today .tdate{color:var(--accent);background:var(--accent-soft)}
+.task.done .ttitle{text-decoration:line-through;color:var(--muted)}
+.task.done .tdate{opacity:.6;background:transparent;color:var(--muted)}
+.task .iconbtn{opacity:.45}
+.task:hover .iconbtn,.task .iconbtn:focus-visible{opacity:1}
+.addtask{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 10px 14px;background:var(--sunk);border-top:1px solid var(--line)}
+.addtask .field{background:var(--surface);flex:1 1 150px;min-width:0}
+.addtask input[type=date]{flex:0 1 9.5rem;font-family:var(--f-mono);font-size:.82rem}
+.addtask .btn{padding:6px 12px}
+.empty-tasks{padding:8px 14px 10px;color:var(--muted);font-size:.88rem}
+
+/* Calendario */
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.calhead h3{font-family:var(--f-display);font-weight:600;font-size:1.35rem;margin:0;text-transform:capitalize}
+.nav{display:flex;gap:4px}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wd span{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 6px 4px;text-align:left}
+.day{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;min-height:92px;padding:5px;border-top:1px solid var(--line);border-left:1px solid var(--line);cursor:pointer;min-width:0;overflow:hidden}
+.day:nth-child(7n+1){border-left:0}
+.day:hover{background:var(--sunk)}
+.day:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.day.out{background:color-mix(in srgb,var(--sunk) 70%,transparent)}
+.day.out .dnum{opacity:.45}
+.day.weekend .dnum{color:var(--muted)}
+.dnum{font-family:var(--f-mono);font-size:.78rem;font-variant-numeric:tabular-nums;width:1.7rem;height:1.7rem;display:grid;place-items:center;border-radius:50%}
+.day.today .dnum{background:var(--accent);color:var(--accent-ink)}
+.day.sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.pill{display:block;font-size:.72rem;line-height:1.25;padding:2px 5px;border-radius:4px;background:color-mix(in srgb,var(--pc) 16%,var(--surface));border-left:3px solid var(--pc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill.done{opacity:.5;text-decoration:line-through}
+.pill.late{background:var(--late-soft)}
+.more{font-size:.7rem;color:var(--muted);padding-left:4px}
+.dots{display:none;flex-wrap:wrap;gap:3px;padding-left:2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--pc)}
+.dots i.done{opacity:.35}
+@media (max-width:560px){
+  .day{min-height:58px;padding:4px 3px}
+  .pill,.more{display:none}
+  .dots{display:flex}
+}
+
+/* Pannello giorno */
+.daypanel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.daypanel h3{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0;text-transform:capitalize}
+.dlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ditem{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;background:var(--sunk);border-left:3px solid var(--pc)}
+.ditem input{width:17px;height:17px;accent-color:var(--pc);margin:0;flex:none}
+.ditem .dt{flex:1;min-width:0}
+.ditem .dp{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);white-space:nowrap}
+.ditem.done .dt{text-decoration:line-through;color:var(--muted)}
+.muted{color:var(--muted);font-size:.9rem}
+.nodate{display:flex;flex-wrap:wrap;gap:6px}
+.nodate .pill{display:inline-block;max-width:100%}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom, 0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r);font-size:.9rem;max-width:calc(100% - 32px);z-index:20}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .18s ease-out}@keyframes up{from{transform:translate(-50%,8px);opacity:0}}}
+
+[hidden]{display:none!important}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.chip.ok b{color:var(--ok)}
+.syncbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 8px 14px;font-size:.88rem;color:var(--muted);min-height:44px}
+.dtext{flex:1 1 280px;min-width:0;display:flex;align-items:center;gap:8px}
+.dbtns{display:flex;flex-wrap:wrap;gap:6px}
+.sdot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--muted)}
+.syncbar.ok .sdot{background:var(--ok)}
+.syncbar.pending .sdot,.syncbar.saving .sdot,.syncbar.loading .sdot{background:var(--accent)}
+.syncbar.warn .sdot{background:var(--c4)}
+.syncbar.err{border-color:color-mix(in srgb,var(--late) 45%,var(--line));background:var(--late-soft);color:var(--ink)}
+.syncbar.err .sdot{background:var(--late)}
+@media (prefers-reduced-motion:no-preference){.syncbar.saving .sdot,.syncbar.loading .sdot{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.3}}}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:none}
+.tabs button{border:0;background:transparent;padding:8px 14px;font-family:var(--f-display);font-weight:600;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs button:hover{color:var(--ink)}
+.hfilters{display:flex;flex-wrap:wrap;gap:8px}
+.hfilters .field{background:var(--surface);min-width:0}
+select.field{font:inherit;color:inherit}
+.hgroup{display:flex;flex-direction:column;gap:6px}
+.hgroup h3{font-family:var(--f-display);font-weight:600;font-size:1.25rem;margin:6px 0 0;text-transform:capitalize;display:flex;align-items:baseline;gap:8px}
+.hcount{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);font-weight:400}
+.htable{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+.hrow{display:grid;grid-template-columns:9.4rem minmax(7rem,.8fr) minmax(12rem,2fr) minmax(9rem,1fr) 4.5rem;gap:10px;align-items:center;padding:6px 10px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);min-width:640px}
+.hrow.hhead{border-top:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-block:8px 4px}
+.hrow .tdate{color:var(--ink)}
+.hproj{display:flex;align-items:center;gap:6px;font-weight:600;min-width:0}
+.hproj i{width:9px;height:9px;border-radius:50%;background:var(--pc);flex:none}
+.htitle{min-width:0}
+.hdue{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.delta{font-family:var(--f-body);font-size:.75rem;padding:1px 7px;border-radius:999px;background:var(--sunk)}
+.delta.late{color:var(--late);background:var(--late-soft)}
+.delta.early,.delta.ok{color:var(--ok)}
+
+.oggi{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:var(--r);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.thead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.thead h2{font-family:var(--f-display);font-weight:700;font-size:1.45rem;margin:0;line-height:1.1}
+.tcount{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.olist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.oitem{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 8px 6px 4px;border-radius:6px;background:var(--sunk);border-left:4px solid var(--pc);touch-action:pan-y}
+.oitem input[type=checkbox]{width:19px;height:19px;accent-color:var(--pc);margin:0}
+.otitle{min-width:0;font-weight:500}
+.oproj{font-family:var(--f-display);font-weight:600;font-size:.95rem;color:var(--muted);white-space:nowrap}
+.obadge{font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--muted);white-space:nowrap}
+.obadge.late{color:var(--late);background:var(--late-soft)}
+.obadge.today{color:var(--accent);background:var(--accent-soft)}
+.obadge.ok{color:var(--ok)}
+.handle{border:0;background:transparent;color:var(--muted);font-size:1.15rem;line-height:1;padding:8px 6px;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.handle:hover{background:var(--surface);color:var(--ink)}
+.handle.off{cursor:default;width:2rem;padding:0}
+.ospacer{width:1.6rem}
+.oitem.dragging{box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 22%,transparent);background:var(--surface);position:relative;z-index:2}
+.oitem.dragging .handle{cursor:grabbing}
+.oitem.done .otitle{text-decoration:line-through;color:var(--muted)}
+.donelist{opacity:.75}
+.odue{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.odate{width:8.6rem;color:var(--ink)}
+.oitem .odate:hover,.oitem .odate:focus{background:var(--surface);border-color:var(--line)}
+.oadd{background:var(--surface);align-self:flex-start;max-width:100%;font:inherit;color:inherit}
+@media (max-width:560px){
+  .oitem{grid-template-columns:auto auto minmax(0,1fr) auto;row-gap:2px}
+  .oproj{grid-column:3;grid-row:2;font-size:.85rem}
+  .odue{grid-column:3;grid-row:3;justify-self:start;justify-content:flex-start}
+  .odate{width:auto;padding-left:0;margin-left:-2px}
+  .oitem .iconbtn,.ospacer{grid-column:4;grid-row:1}
+  .oadd{width:100%}
+}
+
+.pinput{border:1px solid transparent;background:transparent;border-radius:4px;padding:2px 4px;margin-left:-4px;min-width:0;color:inherit}
+.pinput:hover{border-color:var(--line)}
+.pinput:focus{background:var(--sunk);border-color:var(--line)}
+.pinput.pn{font-family:var(--f-display);font-weight:700;font-size:1.3rem;line-height:1.1;width:11ch;field-sizing:content;min-width:4ch;max-width:100%}
+.pinput.pc{font-size:.88rem;color:var(--muted);flex:1 1 10rem;max-width:100%}
+.pinput.pc::placeholder{color:var(--muted);opacity:.5}
+.ttitle{cursor:text}
+
+.report{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r);padding:10px 12px 10px 14px;font-size:.9rem;color:var(--muted)}
+.rtext{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rtitle{color:var(--ink);font-family:var(--f-display);font-size:1.1rem;font-weight:600}
+.report b{color:var(--ink)}
+
+.rpick{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding-top:10px;border-top:1px solid var(--line)}
+.rpick label{color:var(--ink);font-weight:500}
+.rpick .field{background:var(--sunk);font-family:var(--f-mono);font-size:.85rem}
+.rrange{color:var(--muted);font-size:.85rem;flex:1 1 12rem}
+
+/* Tracciamento tempi */
+.timerbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:15;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:8px max(16px, env(safe-area-inset-right,0px)) 8px max(16px, env(safe-area-inset-left,0px));border-bottom:3px solid var(--pc)}
+.timerbar .tb-txt{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timerbar .tb-clock{font-family:var(--f-mono);font-size:1.15rem;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.timerbar .stopbtn{background:var(--late);border-color:var(--late);color:#fff;font-weight:600}
+.rdot{width:10px;height:10px;border-radius:50%;background:var(--late);flex:none}
+@media (prefers-reduced-motion:no-preference){.rdot{animation:pulse 1s ease-in-out infinite alternate}}
+.tbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px 3px 8px;font-family:var(--f-mono);font-size:.78rem;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbtn:hover{border-color:var(--accent)}
+.tbtn .tri{width:0;height:0;border-left:8px solid var(--ok);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.tbtn.on{background:var(--late);border-color:var(--late);color:#fff}
+.tbtn .sq{width:8px;height:8px;background:#fff;border-radius:1px}
+.ttot{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.oitem{grid-template-columns:auto auto minmax(0,1fr) auto auto auto auto}
+.task{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.ptime .tbtn{padding:2px 8px 2px 6px}
+@media (max-width:560px){
+  .otime{grid-column:4;grid-row:2 / span 2;align-self:center;justify-self:end}
+  .task{grid-template-columns:auto minmax(0,1fr) auto auto;row-gap:2px}
+  .task .ptime{grid-column:2;grid-row:2;justify-self:start}
+}
+.tfilters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:.88rem;color:var(--muted);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tcustom{display:inline-flex;align-items:center;gap:6px}
+.tcustom .field{background:var(--surface);font-family:var(--f-mono);font-size:.82rem}
+#btn-xlsx{margin-left:auto}
+.tsum{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;padding:4px 2px}
+.tsum div{display:flex;flex-direction:column}
+.tsum span{font-size:.75rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.tsum b{font-family:var(--f-display);font-size:1.7rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.tsum .tper{margin-left:auto;color:var(--muted);font-size:.88rem;text-transform:none;letter-spacing:0}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tcard h3{font-family:var(--f-display);font-weight:600;font-size:1.15rem;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.daychart{position:relative;min-width:0}
+.daychart svg{display:block;overflow:visible}
+.daychart .grid{stroke:var(--line);stroke-width:1}
+.daychart .ax{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.daychart .hit{fill:transparent;cursor:default}
+.daychart .hit.on{fill:color-mix(in srgb,var(--ink) 6%,transparent)}
+.ctip{position:absolute;z-index:5;min-width:200px;max-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 18%,transparent);padding:8px 10px;font-size:.82rem;pointer-events:none;display:flex;flex-direction:column;gap:3px}
+.ctip b{margin-bottom:2px}
+.ctip div{display:flex;align-items:center;gap:6px}
+.ctip i{width:9px;height:9px;border-radius:2px;flex:none}
+.ctip span{margin-left:auto;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.ctip .tt{border-top:1px solid var(--line);padding-top:3px;font-weight:600}
+.ctip .tt span:first-child{margin-left:0}
+.pbars{display:flex;flex-direction:column;gap:8px}
+.pbar{display:grid;grid-template-columns:minmax(5rem,9rem) minmax(0,1fr) 7.5rem;align-items:center;gap:10px;font-size:.9rem}
+.pb-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-track{height:14px;background:var(--sunk);border-radius:0 4px 4px 0;overflow:hidden}
+.pb-fill{display:block;height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.pb-val{font-family:var(--f-mono);font-size:.82rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pb-val small{color:var(--muted)}
+.manual summary{cursor:pointer;color:var(--accent);font-weight:500;width:max-content}
+.mform{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mform .field{background:var(--sunk);min-width:0}
+.mform select{flex:1 1 220px;font:inherit;color:inherit}
+.field.tm{font-family:var(--f-mono);font-size:.82rem;width:6.6rem}
+.stable{overflow-x:auto}
+.srow{display:grid;grid-template-columns:7.5rem 7rem 7rem 4rem minmax(6rem,.8fr) minmax(12rem,2fr) 2.5rem;gap:8px;align-items:center;padding:4px 2px;border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);min-width:720px;font-size:.88rem}
+.srow.shead{border-top:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.srow .field.tm{background:transparent;border-color:transparent;padding:3px 4px}
+.srow .field.tm:hover,.srow .field.tm:focus{border-color:var(--line);background:var(--sunk)}
+.sdur{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.stitle{min-width:0}
+@media (max-width:560px){.pbar{grid-template-columns:minmax(0,1fr) 6.5rem}.pb-track{grid-column:1 / -1;grid-row:2}#btn-xlsx{margin-left:0}.tsum .tper{margin-left:0;flex-basis:100%}}
+
+/* Assistente AI */
+.aibox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.aiform{display:flex;gap:8px;align-items:center}
+.aiinput{flex:1;min-width:0;background:var(--sunk);font-size:1rem;padding:9px 12px}
+.micbtn{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--sunk);color:var(--accent);display:grid;place-items:center}
+.micbtn:hover{border-color:var(--accent)}
+.micbtn.on{background:var(--late);border-color:var(--late);color:#fff}
+@media (prefers-reduced-motion:no-preference){.micbtn.on{animation:micp 1s ease-in-out infinite alternate}@keyframes micp{to{box-shadow:0 0 0 6px color-mix(in srgb,var(--late) 25%,transparent)}}}
+.aihint{font-size:.82rem;color:var(--muted)}
+.aires{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:6px;background:var(--accent-soft);color:var(--ink)}
+.aires.err{background:var(--late-soft);color:var(--late)}
+.aireply{margin:0;font-weight:500}
+.aiact{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.aiact li{display:flex;align-items:flex-start;gap:8px;background:var(--surface);border-radius:6px;padding:6px 8px}
+.aiact li input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)}
+.aiact li label{min-width:0}
+.aiact li.bad{color:var(--muted)}
+.aiact li .x{color:var(--late);font-weight:700}
+.aiact li.danger{box-shadow:inset 3px 0 0 var(--late)}
+.danger-t{color:var(--late)}
+.aibtns{display:flex;gap:8px}
+.aispin{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;vertical-align:-1px;margin-right:6px}
+@media (prefers-reduced-motion:no-preference){.aispin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+.aisetup{display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted)}
+.aisetup a{color:var(--accent)}
+.aikey{display:flex;flex-wrap:wrap;gap:8px}
+.aikey .field{flex:1 1 220px;min-width:0;background:var(--sunk)}
+.aierr{color:var(--late)}
+
+.phead{flex-wrap:wrap}
+.donetoggle{border:1px solid var(--line);background:var(--sunk);color:var(--muted);border-radius:999px;padding:3px 10px;font-size:.78rem;white-space:nowrap}
+.donetoggle:hover{color:var(--ink);border-color:var(--accent)}
+.donetoggle[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+
+/* Collegamento / impostazioni */
+.overlay{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--ink) 45%,transparent);display:grid;place-items:center;padding:16px;overflow:auto}
+.setupcard{background:var(--surface);color:var(--ink);border-radius:12px;max-width:460px;width:100%;padding:18px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 40px color-mix(in srgb,var(--ink) 30%,transparent)}
+.setupcard h2{font-family:var(--f-display);font-size:1.5rem;margin:0}
+.setupcard h3{font-family:var(--f-display);font-size:1.1rem;margin:6px 0 0}
+.setupcard p{margin:0;color:var(--muted);font-size:.92rem}
+.setupform{display:flex;flex-direction:column;gap:6px}
+.setupform label{font-weight:600;font-size:.88rem}
+.setupform .field{background:var(--sunk);font-size:.95rem;min-width:0}
+.setupform .btn{margin-top:6px;align-self:flex-start}
+.sethead{display:flex;justify-content:space-between;align-items:center}
+.qr{align-self:center;background:#fff;padding:10px;border-radius:8px;min-height:40px}
+.qr img,.qr canvas{display:block}
+.setupcard details .field{width:100%;margin:6px 0;font-size:.8rem;background:var(--sunk)}
+#btn-settings{font-size:1.1rem;padding:6px 12px}
+</style>
+</head>
+<body>
+<div class="timerbar" id="timerbar" hidden></div>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Progetti e Scadenze</h1>
+      <div class="sub">Progetti, attività e date di consegna · sincronizzato con Google Calendar</div>
+    </div>
+    <div class="actions">
+      <a class="btn" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener">Apri Google Calendar</a>
+      <button class="btn primary" id="btn-newproj" type="button">Nuovo progetto</button>
+      <button class="btn" id="btn-settings" type="button" aria-label="Impostazioni" title="Impostazioni">⚙</button>
+    </div>
+  </div>
+
+  <section class="aibox" id="ai" aria-label="Assistente"></section>
+
+  <section class="oggi" id="today" aria-label="Attività di oggi"></section>
+
+  <div class="status" id="status"></div>
+  <div class="syncbar" id="syncbar"></div>
+  <input type="file" id="restore-input" accept=".json,application/json" hidden>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-view="plan" aria-selected="true">Pianificazione</button>
+    <button type="button" role="tab" data-view="hist" aria-selected="false">Storico</button>
+    <button type="button" role="tab" data-view="time" aria-selected="false">Tempi</button>
+  </div>
+
+  <div class="main" id="view-plan">
+    <div class="col">
+      <div class="colhead">
+        <h2>Progetti</h2>
+        <label class="toggle"><input type="checkbox" id="hide-done"> Nascondi attività fatte</label>
+      </div>
+      <form class="newproj" id="newproj" hidden>
+        <input class="field" id="np-name" placeholder="Nome o numero (es. 209-50)" required>
+        <input class="field" id="np-client" placeholder="Cliente o cantiere (facoltativo)">
+        <button class="btn primary" type="submit">Crea</button>
+      </form>
+      <div class="col" id="projects"></div>
+    </div>
+    <div class="col">
+      <div class="colhead"><h2>Calendario</h2></div>
+      <div class="cal">
+        <div class="calhead">
+          <h3 id="monthlabel"></h3>
+          <div class="nav">
+            <button class="btn" type="button" id="prev" aria-label="Mese precedente">‹</button>
+            <button class="btn" type="button" id="todaybtn">Oggi</button>
+            <button class="btn" type="button" id="next" aria-label="Mese successivo">›</button>
+          </div>
+        </div>
+        <div class="wd"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="daypanel" id="daypanel"></div>
+    </div>
+  </div>
+
+  <div class="col" id="view-time" hidden></div>
+
+  <div class="col" id="view-hist" hidden>
+    <div class="report" id="report"></div>
+    <div class="colhead">
+      <h2>Attività chiuse</h2>
+      <div class="hfilters">
+        <select class="field" id="hist-proj" aria-label="Progetto"></select>
+        <input class="field" id="hist-q" type="search" placeholder="Cerca attività" aria-label="Cerca">
+      </div>
+    </div>
+    <div class="col" id="history"></div>
+  </div>
+</div>
+<div class="overlay" id="setup" hidden></div>
+<div class="overlay" id="settings" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  const PALETTE = 10;
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtShort = s => s ? parse(s).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}) : '';
+  const fmtNum = s => s ? parse(s).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}) : '—';
+  const newId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  const $ = id => document.getElementById(id);
+  let TODAY = iso(new Date());
+
+  /* ---------- Collegamento con Google ---------- */
+  /* Collegamento al motore (Google Apps Script) tramite indirizzo + chiave salvati sul dispositivo */
+  const CFG_KEY = 'ps-config';
+  (function readHash(){
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.get('u') && h.get('k')) {
+      try { localStorage.setItem(CFG_KEY, JSON.stringify({url:h.get('u'), token:h.get('k')})); } catch(e){}
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  })();
+  let CFG = null; try { CFG = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); } catch(e){}
+  const GAS = !!(CFG && CFG.url && CFG.token);
+  const call = (fn, ...args) => fetch(CFG.url, {
+      method:'POST', redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({fn, args, token:CFG.token})
+    })
+    .catch(() => { throw new Error(navigator.onLine === false ? 'sei offline' : 'il motore non è raggiungibile'); })
+    .then(r => { if (!r.ok) throw new Error('il motore ha risposto con errore ' + r.status); return r.json().catch(() => { throw new Error('risposta non valida: controlla l’indirizzo del motore'); }); })
+    .then(j => { if (j.error) throw new Error(j.error); return j.result; });
+  const errMsg = e => (e && e.message) ? e.message : String(e || 'errore sconosciuto');
+
+  let D = {projects:[], tasks:[], dayPlan:{}, sessions:[], savedAt:0};
+  const UI = { loaded:false, view:'plan', tPeriod:'week', tFrom:'', tTo:'', month:null, selected:TODAY, hideDone:false, confirmDel:null, histProj:'', histQ:'',
+               sync:{state:'loading', text:'Caricamento dei dati da Google Drive…'} };
+  const n0 = new Date(); UI.month = new Date(n0.getFullYear(), n0.getMonth(), 1);
+  try { UI.hideDone = localStorage.getItem('cs-hide') === '1'; } catch(e){}
+
+  function setSync(state, text){ UI.sync = {state, text}; renderSync(); }
+
+  async function load(quiet){
+    if (!GAS) { setSync('err', 'App non ancora collegata al motore.'); showSetup(); return; }
+    try {
+      const d = JSON.parse(await call('getData'));
+      if (!quiet || (d.savedAt||0) > (D.savedAt||0)) { d.dayPlan = d.dayPlan || {}; d.sessions = d.sessions || []; D = d; UI.loaded = true; render(); }
+      if (!quiet) setSync('ok', 'Sincronizzato con Google Drive e Google Calendar');
+    } catch(e){ if (!quiet) setSync('err', 'Impossibile caricare i dati: ' + errMsg(e)); }
+  }
+
+  let saveT = null, saving = false, pending = false;
+  function commit(){
+    render();
+    pending = true;
+    setSync('pending', 'Modifiche da salvare…');
+    clearTimeout(saveT); saveT = setTimeout(flush, 700);
+  }
+  async function flush(){
+    saveT = null;
+    if (saving) { saveT = setTimeout(flush, 500); return; }
+    if (!pending) return;
+    pending = false; saving = true;
+    setSync('saving', 'Salvataggio e aggiornamento del calendario…');
+    try {
+      const r = JSON.parse(await call('saveData', JSON.stringify({projects:D.projects, tasks:D.tasks, dayPlan:prunePlan(), sessions:D.sessions||[]}), D.savedAt || 0));
+      if (r.conflict) {
+        D = r.data; D.dayPlan = D.dayPlan || {}; D.sessions = D.sessions || []; render();
+        setSync('warn', 'I dati erano stati cambiati da un altro dispositivo: ora vedi la versione più recente. Ripeti l’ultima modifica.');
+      } else {
+        D.savedAt = r.savedAt;
+        if (r.calendarError) setSync('warn', 'Salvato, ma Google Calendar non si è aggiornato: ' + r.calendarError);
+        else if (!pending) setSync('ok', 'Salvato · calendario aggiornato');
+      }
+    } catch(e){
+      pending = true;
+      setSync('err', 'Non salvato (' + errMsg(e) + '). Riprovo tra pochi secondi.');
+    } finally {
+      saving = false;
+      if (pending && !saveT) saveT = setTimeout(flush, 4000);
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    const t = iso(new Date()); if (t !== TODAY) { TODAY = t; render(); }
+    if (UI.loaded && !pending && !saving) load(true);
+  });
+  window.addEventListener('beforeunload', e => { if (pending || saving) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------- Utilità ---------- */
+  let toastT;
+  function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>el.hidden=true, 3600); }
+  const projById = () => Object.fromEntries(D.projects.map(p => [p.id, p]));
+  const color = p => 'var(--c' + ((p && Number.isInteger(p.color)) ? (p.color % PALETTE) : 0) + ')';
+  const taskCls = t => t.done ? 'done' : (t.date && t.date < TODAY ? 'late' : (t.date === TODAY ? 'today' : ''));
+  const byDate = (a,b) => (a.date||'9999') < (b.date||'9999') ? -1 : (a.date||'9999') > (b.date||'9999') ? 1 : (a.createdAt||0)-(b.createdAt||0);
+  const findTask = id => D.tasks.find(x => x.id === id);
+  function setDone(t, done){ if (done) { const r = (D.sessions||[]).find(s => !s.end && s.taskId === t.id); if (r) r.end = Date.now(); } t.done = done; if (done) t.doneAt = t.doneAt || TODAY; else delete t.doneAt; }
+
+  /* ---------- Render ---------- */
+  function render(){
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === UI.view ? 'true' : 'false'));
+    $('view-plan').hidden = UI.view !== 'plan';
+    $('view-hist').hidden = UI.view !== 'hist';
+    $('view-time').hidden = UI.view !== 'time';
+    renderTimerBar();
+    $('btn-newproj').disabled = !UI.loaded;
+    renderStatus(); renderSync(); renderToday();
+    if (UI.view === 'plan') { renderProjects(); renderCalendar(); renderDay(); }
+    else if (UI.view === 'time') renderTime();
+    else renderHistory();
+  }
+
+  function renderSync(){
+    const s = UI.sync, el = $('syncbar');
+    el.className = 'syncbar ' + s.state;
+    el.innerHTML = '<span class="dtext"><span class="sdot"></span>' + esc(s.text) + '</span><span class="dbtns">' +
+      (UI.loaded ? '<button type="button" class="btn small" data-data="resync">Riallinea calendario</button>' +
+                   '<button type="button" class="btn small" data-data="restore">Importa backup…</button>' : '') +
+      '</span>';
+  }
+
+  function renderStatus(){
+    const open = D.tasks.filter(t => !t.done);
+    const late = open.filter(t => t.date && t.date < TODAY).length;
+    const today = open.filter(t => t.date === TODAY).length;
+    const n = new Date(); const in7 = iso(new Date(n.getFullYear(), n.getMonth(), n.getDate()+7));
+    const week = open.filter(t => t.date && t.date > TODAY && t.date <= in7).length;
+    const monthStart = TODAY.slice(0,7);
+    const closedMonth = D.tasks.filter(t => t.done && (t.doneAt||'').slice(0,7) === monthStart).length;
+    $('status').innerHTML = !UI.loaded ? '' :
+      '<span class="chip'+(late?' late':'')+'"><b>'+late+'</b> in ritardo</span>' +
+      '<span class="chip"><b>'+today+'</b> per oggi</span>' +
+      '<span class="chip"><b>'+week+'</b> nei prossimi 7 giorni</span>' +
+      '<span class="chip"><b>'+open.length+'</b> aperte su '+D.projects.length+' progetti</span>' +
+      '<span class="chip ok"><b>'+closedMonth+'</b> chiuse questo mese</span>';
+  }
+
+  function renderProjects(){
+    const box = $('projects');
+    const drafts = {}; box.querySelectorAll('input[id^="add-"]').forEach(i => drafts[i.id] = i.value);
+    const focusId = document.activeElement && document.activeElement.id;
+    if (!UI.loaded) { box.innerHTML = '<div class="notice">Caricamento dei progetti…</div>'; return; }
+    if (!D.projects.length) { box.innerHTML = '<div class="notice">Nessun progetto ancora. Premi <b>Nuovo progetto</b> per crearne uno e aggiungere le attività con le date.</div>'; return; }
+    const next = p => D.tasks.filter(t => t.projectId===p.id && !t.done && t.date).map(t=>t.date).sort()[0] || '9999';
+    const list = [...D.projects].sort((a,b) => next(a) < next(b) ? -1 : next(a) > next(b) ? 1 : String(a.name).localeCompare(String(b.name)));
+    box.innerHTML = list.map(p => {
+      const all = D.tasks.filter(t => t.projectId === p.id).sort(byDate);
+      const hideHere = UI.hideDone || p.hideDone;
+      const shown = hideHere ? all.filter(t => !t.done) : all;
+      const done = all.filter(t => t.done).length;
+      const del = UI.confirmDel === p.id;
+      return '<section class="proj" style="--pc:'+color(p)+'">' +
+        '<div class="phead"><div class="pname">' +
+          '<input class="pinput pn" id="pname-'+p.id+'" data-act="pname" data-id="'+p.id+'" value="'+esc(p.name)+'" aria-label="Nome progetto" title="Clicca per modificare il nome">' +
+          '<input class="pinput pc" id="pclient-'+p.id+'" data-act="pclient" data-id="'+p.id+'" value="'+esc(p.client||'')+'" placeholder="Cliente o cantiere" aria-label="Cliente o cantiere" title="Clicca per modificare il cliente">' +
+        '</div>' +
+        '<span class="pcount">'+done+'/'+all.length+'</span>' +
+        (done && !UI.hideDone ? '<button type="button" class="donetoggle" data-act="toggle-done-proj" data-id="'+p.id+'" aria-pressed="'+(p.hideDone?'true':'false')+'" title="'+(p.hideDone?'Mostra le attività già fatte di questo progetto':'Nascondi le attività già fatte di questo progetto')+'">'+(p.hideDone ? 'Mostra fatte ('+done+')' : 'Nascondi fatte')+'</button>' : '') +
+        '<button type="button" class="iconbtn '+(del?'confirm':'danger')+'" data-act="del-proj" data-id="'+p.id+'">'+(del?'Conferma eliminazione':'Elimina')+'</button></div>' +
+        (shown.length ? '<ul class="tasks">' + shown.map(t =>
+          '<li class="task '+taskCls(t)+'">' +
+            '<input type="checkbox" id="done-'+t.id+'" data-act="toggle" data-id="'+t.id+'"'+(t.done?' checked':'')+' aria-label="Fatto">' +
+            '<input class="ttitle" id="title-'+t.id+'" data-act="title" data-id="'+t.id+'" value="'+esc(t.title)+'" aria-label="Attività" title="Clicca per modificare il nome"'+(t.done&&t.doneAt?' title="Chiusa il '+fmtNum(t.doneAt)+'"':'')+'>' +
+            '<input class="tdate" type="date" id="date-'+t.id+'" data-act="date" data-id="'+t.id+'" value="'+esc(t.date||'')+'" aria-label="Scadenza">' +
+            '<span class="ptime">'+timeBtn(t)+'</span>' +
+            '<button type="button" class="iconbtn" data-act="del-task" data-id="'+t.id+'" aria-label="Elimina attività">✕</button>' +
+          '</li>').join('') + '</ul>'
+          : '<div class="empty-tasks">'+(all.length ? 'Tutte le attività sono fatte' + (hideHere ? ' e nascoste.' : '.') : 'Nessuna attività.')+'</div>') +
+        '<form class="addtask" data-pid="'+p.id+'">' +
+          '<input class="field" id="add-'+p.id+'-t" placeholder="Nuova attività" required>' +
+          '<input class="field" type="date" id="add-'+p.id+'-d" aria-label="Scadenza">' +
+          '<button class="btn" type="submit">Aggiungi</button></form>' +
+      '</section>';
+    }).join('');
+    Object.entries(drafts).forEach(([id,v]) => { const i=$(id); if(i) i.value=v; });
+    if (focusId) { const f=$(focusId); if (f && f !== document.activeElement) f.focus(); }
+  }
+
+  function renderCalendar(){
+    const m = UI.month;
+    $('monthlabel').textContent = m.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+    const start = new Date(m.getFullYear(), m.getMonth(), 1 - ((m.getDay()+6)%7));
+    const last = new Date(m.getFullYear(), m.getMonth()+1, 0);
+    const end = new Date(last.getFullYear(), last.getMonth(), last.getDate() + (6 - (last.getDay()+6)%7));
+    const P = projById(), byDay = {};
+    D.tasks.forEach(t => { if (t.date && P[t.projectId]) (byDay[t.date] = byDay[t.date] || []).push(t); });
+    let html = '';
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate()+1)) {
+      const k = iso(d);
+      const items = (byDay[k]||[]).sort((a,b)=>(a.done-b.done));
+      const cls = ['day', d.getMonth()!==m.getMonth()?'out':'', k===TODAY?'today':'', k===UI.selected?'sel':'', (d.getDay()%6===0)?'weekend':''].join(' ');
+      const label = d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}) + (items.length ? ', '+items.length+' attività' : '');
+      html += '<button type="button" class="'+cls+'" data-day="'+k+'" aria-label="'+esc(label)+'"><span class="dnum">'+d.getDate()+'</span>' +
+        items.slice(0,3).map(t => '<span class="pill '+taskCls(t)+'" style="--pc:'+color(P[t.projectId])+'">'+esc(P[t.projectId].name)+' · '+esc(t.title)+'</span>').join('') +
+        (items.length>3 ? '<span class="more">+'+(items.length-3)+' altre</span>' : '') +
+        (items.length ? '<span class="dots">'+items.map(t=>'<i class="'+(t.done?'done':'')+'" style="--pc:'+color(P[t.projectId])+'"></i>').join('')+'</span>' : '') +
+        '</button>';
+    }
+    $('grid').innerHTML = html;
+  }
+
+  function renderDay(){
+    const P = projById();
+    const items = D.tasks.filter(t => t.date === UI.selected && P[t.projectId]).sort((a,b)=>a.done-b.done);
+    const nod = D.tasks.filter(t => !t.date && !t.done && P[t.projectId]);
+    const title = parse(UI.selected).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+    $('daypanel').innerHTML = '<h3>'+esc(title)+(UI.selected===TODAY?' · oggi':'')+'</h3>' +
+      (items.length ? '<ul class="dlist">' + items.map(t =>
+        '<li class="ditem '+(t.done?'done':'')+'" style="--pc:'+color(P[t.projectId])+'">' +
+        '<input type="checkbox" id="dday-'+t.id+'" data-act="toggle" data-id="'+t.id+'"'+(t.done?' checked':'')+' aria-label="Fatto">' +
+        '<label class="dt" for="dday-'+t.id+'">'+esc(t.title)+'</label><span class="dp">'+esc(P[t.projectId].name)+'</span></li>').join('') + '</ul>'
+        : '<div class="muted">Nessuna attività in questa data.</div>') +
+      (nod.length ? '<div class="muted">Senza data</div><div class="nodate">' + nod.map(t => '<span class="pill" style="--pc:'+color(P[t.projectId])+'">'+esc(P[t.projectId].name)+' · '+esc(t.title)+'</span>').join('') + '</div>' : '');
+  }
+
+  /* ---------- Report settimanale ---------- */
+  function renderReport(){
+    const box = $('report'); if (!box) return;
+    const r = UI.report;
+    let txt, btns = '';
+    if (!GAS) txt = 'Disponibile quando l’app è collegata al motore.';
+    else if (!r) txt = 'Controllo lo stato del report…';
+    else if (r.error) txt = r.error;
+    else {
+      txt = r.enabled
+        ? 'Attivo: ogni lunedì verso le '+r.hour+' ricevi su <b>'+esc(r.email)+'</b> il PDF con le attività chiuse nella settimana precedente.'
+        : 'Non attivo. Attivalo per ricevere ogni lunedì su <b>'+esc(r.email)+'</b> il PDF con le attività chiuse nella settimana precedente.';
+      btns = '<button type="button" class="btn small'+(r.enabled?'':' primary')+'" data-rep="'+(r.enabled?'off':'on')+'">'+(r.enabled?'Disattiva invio automatico':'Attiva invio automatico')+'</button>' +
+             '<button type="button" class="btn small" data-rep="send-1">Invia ora: settimana scorsa</button>' +
+             '<button type="button" class="btn small" data-rep="send0">Invia ora: questa settimana</button>';
+    }
+    if (!UI.repDate) { const n = new Date(); UI.repDate = iso(new Date(n.getFullYear(), n.getMonth(), n.getDate()-7)); }
+    const pick = (r && !r.error) ? '<div class="rpick"><label for="rep-date">Scegli la settimana</label>' +
+        '<input class="field" type="date" id="rep-date" value="'+esc(UI.repDate)+'">' +
+        '<span class="rrange" id="rep-range">'+esc(weekLabel(UI.repDate))+'</span>' +
+        '<button type="button" class="btn small primary" data-rep="pick">Invia report della settimana scelta</button></div>' : '';
+    box.innerHTML = '<div class="rtext"><b class="rtitle">Report settimanale via email</b><span>'+txt+'</span></div><div class="dbtns">'+btns+'</div>' + pick;
+  }
+  function weekLabel(s){
+    if (!s) return '';
+    const d = parse(s), mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay()+6)%7));
+    const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+6);
+    const f = x => x.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'});
+    return 'da ' + f(mon) + ' a ' + f(sun) + ' ' + sun.getFullYear();
+  }
+  async function loadReport(){
+    if (!GAS) { renderReport(); return; }
+    try { UI.report = JSON.parse(await call('getReportStatus')); }
+    catch(e){ UI.report = {error:'Per usare il report va prima autorizzato l’invio email: in Apps Script esegui una volta la funzione “inviaReportProva”.'}; }
+    renderReport();
+  }
+  async function reportAction(act, btn){
+    btn.disabled = true;
+    try {
+      if (act === 'on' || act === 'off') {
+        UI.report = JSON.parse(await call('setWeeklyReport', act === 'on'));
+        toast(act === 'on' ? 'Invio automatico attivato' : 'Invio automatico disattivato');
+      } else {
+        if (act === 'pick' && !UI.repDate) { toast('Scegli prima un giorno della settimana.'); btn.disabled = false; return; }
+        toast('Preparo il PDF e lo invio…');
+        const r = JSON.parse(act === 'pick' ? await call('sendReportForDate', UI.repDate) : await call('sendReportNow', act === 'send-1' ? -1 : 0));
+        toast('Report inviato a ' + r.to + ' (' + r.count + ' attività)');
+      }
+    } catch(e){ toast('Operazione non riuscita: ' + errMsg(e)); }
+    renderReport();
+  }
+
+  function renderHistory(){
+    renderReport();
+    const P = projById();
+    const sel = $('hist-proj');
+    const opts = '<option value="">Tutti i progetti</option>' + [...D.projects].sort((a,b)=>String(a.name).localeCompare(String(b.name)))
+      .map(p => '<option value="'+esc(p.id)+'"'+(UI.histProj===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join('');
+    if (sel.innerHTML !== opts) sel.innerHTML = opts;
+    const q = UI.histQ.trim().toLowerCase();
+    const rows = D.tasks.filter(t => t.done && P[t.projectId] && (!UI.histProj || t.projectId === UI.histProj) &&
+        (!q || (t.title + ' ' + P[t.projectId].name + ' ' + (P[t.projectId].client||'')).toLowerCase().includes(q)))
+      .sort((a,b) => (b.doneAt||'') < (a.doneAt||'') ? -1 : (b.doneAt||'') > (a.doneAt||'') ? 1 : 0);
+    const box = $('history');
+    if (!UI.loaded) { box.innerHTML = '<div class="notice">Caricamento…</div>'; return; }
+    if (!rows.length) { box.innerHTML = '<div class="notice">'+(D.tasks.some(t=>t.done) ? 'Nessuna attività chiusa corrisponde ai filtri.' : 'Qui compariranno le attività che segni come fatte, con la data di chiusura.')+'</div>'; return; }
+    const groups = {};
+    rows.forEach(t => { const k = (t.doneAt||'').slice(0,7) || 'nd'; (groups[k] = groups[k] || []).push(t); });
+    box.innerHTML = Object.keys(groups).map(k => {
+      const label = k === 'nd' ? 'Data di chiusura non registrata' : parse(k+'-01').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+      return '<section class="hgroup"><h3>'+esc(label)+' <span class="hcount">'+groups[k].length+'</span></h3>' +
+        '<div class="htable" role="table"><div class="hrow hhead" role="row"><span>Chiusa il</span><span>Progetto</span><span>Attività</span><span>Scadenza</span><span></span></div>' +
+        groups[k].map(t => {
+          const p = P[t.projectId];
+          const delta = (t.date && t.doneAt) ? Math.round((parse(t.doneAt) - parse(t.date)) / 864e5) : null;
+          const badge = delta === null ? '' : delta > 0 ? '<span class="delta late">+'+delta+' gg</span>' : delta < 0 ? '<span class="delta early">'+delta+' gg</span>' : '<span class="delta ok">in tempo</span>';
+          return '<div class="hrow" role="row" style="--pc:'+color(p)+'">' +
+            '<span><input class="tdate" type="date" id="closed-'+t.id+'" data-act="doneAt" data-id="'+t.id+'" value="'+esc(t.doneAt||'')+'" aria-label="Data di chiusura"></span>' +
+            '<span class="hproj"><i></i>'+esc(p.name)+'</span>' +
+            '<span class="htitle">'+esc(t.title)+'</span>' +
+            '<span class="hdue">'+fmtNum(t.date)+' '+badge+'</span>' +
+            '<span><button type="button" class="iconbtn" data-act="reopen" data-id="'+t.id+'">Riapri</button></span>' +
+          '</div>';
+        }).join('') + '</div></section>';
+    }).join('');
+  }
+
+
+  /* ---------- Giornata: ordine personale, separato dai progetti ---------- */
+  function prunePlan(){
+    const keep = {}, n = new Date(), lim = iso(new Date(n.getFullYear(), n.getMonth(), n.getDate()-14));
+    Object.keys(D.dayPlan||{}).forEach(k => { if (k >= lim) keep[k] = D.dayPlan[k]; });
+    D.dayPlan = keep; return keep;
+  }
+  function todayItems(){
+    const P = projById();
+    const plan = (D.dayPlan && D.dayPlan[TODAY]) || [];
+    const isAuto = t => P[t.projectId] && ((!t.done && t.date && t.date <= TODAY) || (t.done && t.doneAt === TODAY));
+    const auto = D.tasks.filter(isAuto);
+    const autoIds = new Set(auto.map(t => t.id));
+    const extras = plan.map(findTask).filter(t => t && P[t.projectId] && !autoIds.has(t.id) && (!t.done || t.doneAt === TODAY));
+    const all = auto.concat(extras);
+    const pos = id => { const i = plan.indexOf(id); return i < 0 ? 1e6 : i; };
+    all.sort((a,b) => (a.done - b.done) || (pos(a.id) - pos(b.id)) || byDate(a,b));
+    return { items: all, extraIds: new Set(extras.map(t => t.id)) };
+  }
+  function renderToday(){
+    const box = $('today'); if (!box) return;
+    const P = projById();
+    const title = parse(TODAY).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
+    if (!UI.loaded) { box.innerHTML = '<div class="thead"><h2>Oggi · '+esc(title)+'</h2></div><div class="muted">Caricamento…</div>'; return; }
+    const { items, extraIds } = todayItems();
+    const open = items.filter(t => !t.done), done = items.filter(t => t.done);
+    const inList = new Set(items.map(t => t.id));
+    const cand = D.tasks.filter(t => !t.done && P[t.projectId] && !inList.has(t.id));
+    const opts = [...D.projects].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p => {
+      const ts = cand.filter(t => t.projectId === p.id).sort(byDate);
+      return ts.length ? '<optgroup label="'+esc(p.name)+'">' + ts.map(t => '<option value="'+esc(t.id)+'">'+esc(t.title)+(t.date?' ('+fmtShort(t.date)+')':'')+'</option>').join('') + '</optgroup>' : '';
+    }).join('');
+    const due = t => {
+      if (t.done) return '<span class="obadge ok">fatta</span>';
+      if (!t.date) return '<span class="obadge">senza data</span>';
+      if (t.date < TODAY) { const g = Math.round((parse(TODAY)-parse(t.date))/864e5); return '<span class="obadge late">in ritardo '+g+' gg</span>'; }
+      if (t.date === TODAY) return '<span class="obadge today">scade oggi</span>';
+      return '';
+    };
+    const row = t => '<li class="oitem'+(t.done?' done':'')+'" data-id="'+t.id+'" style="--pc:'+color(P[t.projectId])+'">' +
+      (t.done ? '<span class="handle off" aria-hidden="true"></span>' : '<button type="button" class="handle" data-id="'+t.id+'" aria-label="Sposta: trascina, oppure usa le frecce su e giù">⠿</button>') +
+      '<input type="checkbox" id="oggi-'+t.id+'" data-act="toggle" data-id="'+t.id+'"'+(t.done?' checked':'')+' aria-label="Fatto">' +
+      '<label class="otitle" for="oggi-'+t.id+'">'+esc(t.title)+'</label>' +
+      '<span class="oproj">'+esc(P[t.projectId].name)+'</span>' +
+      '<span class="odue">' + (t.done ? '' : '<input class="tdate odate" type="date" id="odate-'+t.id+'" data-act="date" data-id="'+t.id+'" value="'+esc(t.date||'')+'" aria-label="Scadenza" title="Cambia la scadenza">') + due(t) + '</span>' +
+      '<span class="otime">'+timeBtn(t)+'</span>' +
+      (extraIds.has(t.id) && !t.done ? '<button type="button" class="iconbtn" data-act="unplan" data-id="'+t.id+'" aria-label="Togli dalla giornata">✕</button>' : '<span class="ospacer"></span>') +
+    '</li>';
+    box.innerHTML = '<div class="thead"><h2>Oggi · '+esc(title)+'</h2><span class="tcount">'+open.length+' da fare · '+done.length+' fatte</span></div>' +
+      (items.length ? '<ul class="olist" id="olist">' + open.map(row).join('') + '</ul>' +
+        (done.length ? '<ul class="olist donelist">' + done.map(row).join('') + '</ul>' : '')
+        : '<div class="muted">Nessuna attività in scadenza oggi. Aggiungine una qui sotto.</div>') +
+      (cand.length ? '<select class="field oadd" id="oggi-add" aria-label="Aggiungi alla giornata"><option value="">+ Aggiungi un’attività alla giornata…</option>'+opts+'</select>' : '');
+  }
+  function savePlanFromDom(){
+    const list = $('olist'); if (!list) return;
+    const ids = [...list.querySelectorAll('.oitem')].map(li => li.dataset.id);
+    const old = (D.dayPlan && D.dayPlan[TODAY]) || [];
+    const { extraIds } = todayItems();
+    // conserva le attività aggiunte a mano anche se ora sono chiuse
+    old.forEach(id => { if (!ids.includes(id) && extraIds.has(id)) ids.push(id); });
+    D.dayPlan = D.dayPlan || {}; D.dayPlan[TODAY] = ids;
+    commit();
+  }
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest && e.target.closest('.handle'); if (!h || h.classList.contains('off')) return;
+    const li = h.closest('.oitem'); if (!li) return;
+    e.preventDefault();
+    try { h.setPointerCapture(e.pointerId); } catch(_){}
+    drag = { li, h, moved:false };
+    li.classList.add('dragging');
+  });
+  document.addEventListener('pointermove', e => {
+    if (!drag) return;
+    e.preventDefault();
+    const list = drag.li.parentElement, y = e.clientY;
+    const sibs = [...list.children].filter(x => x !== drag.li);
+    let before = null;
+    for (const s of sibs) { const r = s.getBoundingClientRect(); if (y < r.top + r.height/2) { before = s; break; } }
+    if (before !== drag.li.nextElementSibling) { list.insertBefore(drag.li, before); drag.moved = true; }
+  });
+  const endDrag = () => { if (!drag) return; const d = drag; drag = null; d.li.classList.remove('dragging'); if (d.moved) savePlanFromDom(); };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  document.addEventListener('keydown', e => {
+    const h = e.target.classList && e.target.classList.contains('handle') ? e.target : null;
+    if (!h || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const li = h.closest('.oitem'), list = li.parentElement;
+    if (e.key === 'ArrowUp' && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+    else if (e.key === 'ArrowDown' && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+    else return;
+    const id = li.dataset.id; savePlanFromDom();
+    const nh = document.querySelector('.handle[data-id="'+id+'"]'); if (nh) nh.focus();
+  });
+
+
+  /* ---------- Tracciamento tempi ---------- */
+  const running = () => (D.sessions||[]).find(s => !s.end) || null;
+  const dur = s => Math.max(0, (s.end || Date.now()) - s.start);
+  const dayOf = ms => iso(new Date(ms));
+  const hhmm = ms => { const m = Math.round(ms/60000); return Math.floor(m/60) + ':' + pad(m%60); };
+  const hhmmss = ms => { const s = Math.floor(ms/1000); return pad(Math.floor(s/3600)) + ':' + pad(Math.floor(s/60)%60) + ':' + pad(s%60); };
+  const hLabel = ms => { const m = Math.round(ms/60000); if (m < 60) return m + ' min'; return Math.floor(m/60) + ' h' + (m%60 ? ' ' + pad(m%60) : ''); };
+  const clock = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  function taskTotal(id){ return (D.sessions||[]).filter(s => s.taskId === id).reduce((a,s) => a + dur(s), 0); }
+
+  function startTask(id){
+    const t = findTask(id); if (!t) return;
+    D.sessions = D.sessions || [];
+    const r = running(); const now = Date.now();
+    if (r) { if (r.taskId === id) return; r.end = now; }
+    D.sessions.push({ id:newId(), taskId:t.id, projectId:t.projectId, title:t.title, start:now, end:null });
+    commit(); toast('Avviata: ' + t.title + (r ? ' · l’attività precedente è stata fermata' : ''));
+  }
+  function stopRunning(silent){
+    const r = running(); if (!r) return;
+    r.end = Date.now(); commit();
+    if (!silent) toast('Terminata dopo ' + hLabel(r.end - r.start));
+  }
+  function timeBtn(t){
+    const r = running(), tot = taskTotal(t.id);
+    if (r && r.taskId === t.id) return '<button type="button" class="tbtn on" data-act="stop" aria-label="Termina attività"><span class="sq"></span><span class="live" data-live="'+r.start+'">'+hhmmss(Date.now()-r.start)+'</span></button>';
+    if (t.done) return tot ? '<span class="ttot" title="Tempo registrato">'+hhmm(tot)+'</span>' : '';
+    return '<button type="button" class="tbtn" data-act="start" data-id="'+t.id+'" aria-label="Avvia '+esc(t.title)+'"><span class="tri"></span>'+(tot ? '<span>'+hhmm(tot)+'</span>' : '<span>Avvia</span>')+'</button>';
+  }
+
+  function renderTimerBar(){
+    const el = $('timerbar'), r = running();
+    if (!r || !UI.loaded) { el.hidden = true; el.innerHTML = ''; return; }
+    const P = projById(), t = findTask(r.taskId), p = P[r.projectId];
+    el.hidden = false;
+    el.style.setProperty('--pc', color(p));
+    el.innerHTML = '<span class="rdot"></span><span class="tb-txt"><b>'+esc(p ? p.name : 'Progetto')+'</b> · '+esc(t ? t.title : r.title)+'</span>' +
+      '<span class="tb-clock live" data-live="'+r.start+'">'+hhmmss(Date.now()-r.start)+'</span>' +
+      '<button type="button" class="btn small stopbtn" data-act="stop">Termina</button>';
+  }
+  setInterval(() => {
+    document.querySelectorAll('[data-live]').forEach(x => { x.textContent = hhmmss(Date.now() - Number(x.dataset.live)); });
+  }, 1000);
+
+  /* Vista Tempi */
+  function periodRange(){
+    const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate(), dow = (n.getDay()+6)%7;
+    const P = UI.tPeriod;
+    if (P === 'week') return [iso(new Date(y,m,d-dow)), iso(new Date(y,m,d-dow+6))];
+    if (P === 'lastweek') return [iso(new Date(y,m,d-dow-7)), iso(new Date(y,m,d-dow-1))];
+    if (P === 'month') return [iso(new Date(y,m,1)), iso(new Date(y,m+1,0))];
+    if (P === 'lastmonth') return [iso(new Date(y,m-1,1)), iso(new Date(y,m,0))];
+    return [UI.tFrom || TODAY, UI.tTo || TODAY];
+  }
+  function sessionsIn(a, b){
+    return (D.sessions||[]).filter(s => { const k = dayOf(s.start); return k >= a && k <= b; }).sort((x,y) => y.start - x.start);
+  }
+
+  function renderTime(){
+    const box = $('view-time'); if (!box) return;
+    if (!UI.loaded) { box.innerHTML = '<div class="notice">Caricamento…</div>'; return; }
+    const [a, b] = periodRange();
+    const P = projById();
+    const list = sessionsIn(a, b);
+    const total = list.reduce((s,x) => s + dur(x), 0);
+    const byProj = {}; list.forEach(s => { byProj[s.projectId] = (byProj[s.projectId]||0) + dur(s); });
+    const days = []; for (let d = parse(a); iso(d) <= b; d.setDate(d.getDate()+1)) days.push(iso(d));
+    const worked = new Set(list.map(s => dayOf(s.start))).size;
+    // massimo 7 progetti con il loro colore, gli altri insieme in "Altri"
+    const ranked = Object.keys(byProj).sort((x,y) => byProj[y]-byProj[x]);
+    const top = ranked.slice(0,7), other = ranked.slice(7);
+    const key = pid => top.includes(pid) ? pid : '__altri';
+    const series = top.map(pid => ({ id:pid, name:P[pid] ? P[pid].name : 'Progetto eliminato', color:color(P[pid]) }));
+    if (other.length) series.push({ id:'__altri', name:'Altri ('+other.length+')', color:'var(--muted)' });
+
+    const per = [['week','Questa settimana'],['lastweek','Settimana scorsa'],['month','Questo mese'],['lastmonth','Mese scorso'],['custom','Scegli date']];
+    const fmtR = s => parse(s).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+    box.innerHTML =
+      '<div class="tfilters"><div class="seg" role="group" aria-label="Periodo">' + per.map(p => '<button type="button" data-period="'+p[0]+'" aria-pressed="'+(UI.tPeriod===p[0])+'">'+p[1]+'</button>').join('') + '</div>' +
+      (UI.tPeriod === 'custom' ? '<span class="tcustom"><input class="field" type="date" id="t-from" value="'+esc(a)+'" aria-label="Dal"> – <input class="field" type="date" id="t-to" value="'+esc(b)+'" aria-label="Al"></span>' : '') +
+      '<button type="button" class="btn small" id="btn-xlsx">Esporta Excel</button></div>' +
+      '<div class="tsum"><div><span>Totale</span><b>'+hLabel(total)+'</b></div><div><span>Giorni lavorati</span><b>'+worked+'</b></div>' +
+      '<div><span>Media per giorno lavorato</span><b>'+(worked ? hLabel(total/worked) : '—')+'</b></div><div><span>Sessioni</span><b>'+list.length+'</b></div>' +
+      '<div class="tper">'+fmtR(a)+' – '+fmtR(b)+'</div></div>' +
+      (list.length ? (
+        '<section class="tcard"><h3>Ore per giorno</h3>' +
+        '<div class="legend">' + series.map(s => '<span><i style="background:'+s.color+'"></i>'+esc(s.name)+'</span>').join('') + '</div>' +
+        '<div class="daychart" id="daychart"></div></section>' +
+        '<section class="tcard"><h3>Ore per progetto</h3><div class="pbars">' +
+          ranked.map(pid => { const v = byProj[pid], pct = total ? v/byProj[ranked[0]]*100 : 0;
+            return '<div class="pbar"><span class="pb-name">'+esc(P[pid] ? P[pid].name : 'Progetto eliminato')+'</span>' +
+              '<span class="pb-track"><span class="pb-fill" style="width:'+pct.toFixed(1)+'%;background:'+color(P[pid])+'"></span></span>' +
+              '<span class="pb-val">'+hLabel(v)+' <small>'+Math.round(v/total*100)+'%</small></span></div>'; }).join('') +
+        '</div></section>') : '<div class="notice">Nessun tempo registrato in questo periodo. Premi ▶ accanto a un’attività per iniziare a tracciarla.</div>') +
+      '<section class="tcard"><h3>Sessioni</h3>' + manualForm() +
+        (list.length ? '<div class="stable"><div class="srow shead"><span>Giorno</span><span>Inizio</span><span>Fine</span><span>Durata</span><span>Progetto</span><span>Attività</span><span></span></div>' +
+          list.map(s => { const t = findTask(s.taskId), p = P[s.projectId];
+            return '<div class="srow" style="--pc:'+color(p)+'">' +
+              '<span>'+parse(dayOf(s.start)).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})+'</span>' +
+              '<span><input class="field tm" type="time" id="ss-'+s.id+'" data-sess="start" data-id="'+s.id+'" value="'+clock(s.start)+'" aria-label="Inizio"></span>' +
+              '<span>'+(s.end ? '<input class="field tm" type="time" id="se-'+s.id+'" data-sess="end" data-id="'+s.id+'" value="'+clock(s.end)+'" aria-label="Fine">' : '<span class="obadge today">in corso</span>')+'</span>' +
+              '<span class="sdur">'+hhmm(dur(s))+'</span>' +
+              '<span class="hproj"><i></i>'+esc(p ? p.name : '—')+'</span>' +
+              '<span class="stitle">'+esc(t ? t.title : s.title)+'</span>' +
+              '<span><button type="button" class="iconbtn" data-act="del-sess" data-id="'+s.id+'" aria-label="Elimina sessione">✕</button></span></div>'; }).join('') + '</div>' : '') +
+      '</section>';
+    if (list.length) drawDayChart(days, list, series, key);
+  }
+
+  function manualForm(){
+    const P = projById();
+    const opts = [...D.projects].sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(p => {
+      const ts = D.tasks.filter(t => t.projectId === p.id).sort(byDate);
+      return ts.length ? '<optgroup label="'+esc(p.name)+'">' + ts.map(t => '<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('') + '</optgroup>' : '';
+    }).join('');
+    return '<details class="manual"><summary>+ Aggiungi un tempo a mano</summary><form id="manual" class="mform">' +
+      '<select class="field" id="m-task" required aria-label="Attività"><option value="">Attività…</option>'+opts+'</select>' +
+      '<input class="field" type="date" id="m-day" value="'+TODAY+'" required aria-label="Giorno">' +
+      '<input class="field tm" type="time" id="m-start" value="09:00" required aria-label="Inizio">' +
+      '<input class="field tm" type="time" id="m-end" value="10:00" required aria-label="Fine">' +
+      '<button class="btn small primary" type="submit">Aggiungi</button></form></details>';
+  }
+
+  function drawDayChart(days, list, series, key){
+    const host = $('daychart'); if (!host) return;
+    const W = Math.max(300, host.clientWidth || 600), H = 230, L = 34, R = 8, T = 10, B = 26;
+    const per = {}; days.forEach(d => per[d] = {});
+    list.forEach(s => { const d = dayOf(s.start); if (per[d]) { const k = key(s.projectId); per[d][k] = (per[d][k]||0) + dur(s); } });
+    const totH = d => Object.values(per[d]).reduce((a,v)=>a+v,0)/36e5;
+    const maxH = Math.max(1, ...days.map(totH));
+    const step = maxH <= 4 ? 1 : maxH <= 10 ? 2 : 4, top = Math.ceil(maxH/step)*step;
+    const y = h => T + (H-T-B) * (1 - h/top);
+    const band = (W-L-R)/days.length, bw = Math.min(28, band*0.62);
+    let g = '';
+    for (let h = 0; h <= top; h += step) g += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(h)+'" y2="'+y(h)+'" class="grid"/><text x="'+(L-6)+'" y="'+(y(h)+4)+'" class="ax" text-anchor="end">'+h+' h</text>';
+    const every = days.length > 14 ? Math.ceil(days.length/10) : 1;
+    let bars = '', hits = '';
+    days.forEach((d, i) => {
+      const cx = L + band*i + band/2, x = cx - bw/2;
+      let acc = 0; const segs = series.filter(s => per[d][s.id]);
+      segs.forEach((s, j) => {
+        const h = per[d][s.id]/36e5, y0 = y(acc), y1 = y(acc + h); acc += h;
+        const hgt = Math.max(1, y0 - y1 - (j < segs.length-1 ? 2 : 0));
+        const yt = y0 - hgt;
+        if (j === segs.length-1) { const r = Math.min(4, hgt, bw/2);
+          bars += '<path d="M'+x+','+y0+'V'+(yt+r)+'Q'+x+','+yt+' '+(x+r)+','+yt+'H'+(x+bw-r)+'Q'+(x+bw)+','+yt+' '+(x+bw)+','+(yt+r)+'V'+y0+'Z" style="fill:'+s.color+'"/>';
+        } else bars += '<rect x="'+x+'" y="'+yt+'" width="'+bw+'" height="'+hgt+'" style="fill:'+s.color+'"/>';
+      });
+      const lab = parse(d), wd = lab.toLocaleDateString('it-IT',{weekday:'short'}).slice(0,3);
+      if (i % every === 0) bars += '<text x="'+cx+'" y="'+(H-8)+'" class="ax" text-anchor="middle">'+(days.length <= 7 ? wd+' '+lab.getDate() : lab.getDate())+'</text>';
+      hits += '<rect class="hit" x="'+(L+band*i)+'" y="'+T+'" width="'+band+'" height="'+(H-T-B)+'" data-day="'+d+'"/>';
+    });
+    host.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="Ore lavorate per giorno, divise per progetto">'+g+bars+hits+'</svg><div class="ctip" id="ctip" hidden></div>';
+    const tip = $('ctip');
+    host.querySelectorAll('.hit').forEach(r => {
+      r.addEventListener('pointerenter', () => {
+        const d = r.dataset.day, rows = series.filter(s => per[d][s.id]);
+        tip.innerHTML = '<b>'+(x => x.charAt(0).toUpperCase()+x.slice(1))(parse(d).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}))+'</b>' +
+          (rows.length ? rows.map(s => '<div><i style="background:'+s.color+'"></i>'+esc(s.name)+'<span>'+hhmm(per[d][s.id])+'</span></div>').join('') + '<div class="tt"><span>Totale</span><span>'+hhmm(totH(d)*36e5)+'</span></div>' : '<div class="muted">Nessun tempo</div>');
+        tip.hidden = false;
+        const bx = r.getBoundingClientRect(), hb = host.getBoundingClientRect();
+        let left = bx.left - hb.left + bx.width/2 + 8; if (left + 220 > hb.width) left = bx.left - hb.left - 228;
+        tip.style.left = Math.max(0,left) + 'px'; tip.style.top = '8px';
+        r.classList.add('on');
+      });
+      r.addEventListener('pointerleave', () => { tip.hidden = true; r.classList.remove('on'); });
+    });
+  }
+  let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (UI.view === 'time') renderTime(); }, 200); });
+
+  function exportExcel(){
+    if (!window.XLSX) { toast('Il modulo Excel non è ancora caricato: riprova tra un attimo.'); return; }
+    const [a, b] = periodRange(), P = projById();
+    const list = sessionsIn(a, b).slice().reverse();
+    if (!list.length) { toast('Nessuna sessione da esportare in questo periodo.'); return; }
+    const pname = id => P[id] ? P[id].name : 'Progetto eliminato';
+    const H = ms => Math.round(ms/36e3)/100;
+    const s1 = [['Giorno','Inizio','Fine','Durata (ore)','Progetto','Cliente','Attività']].concat(list.map(s => {
+      const t = findTask(s.taskId), p = P[s.projectId];
+      return [parse(dayOf(s.start)), clock(s.start), s.end ? clock(s.end) : 'in corso', H(dur(s)), pname(s.projectId), p ? (p.client||'') : '', t ? t.title : s.title];
+    }));
+    const pids = [...new Set(list.map(s => s.projectId))];
+    const days = []; for (let d = parse(a); iso(d) <= b; d.setDate(d.getDate()+1)) days.push(iso(d));
+    const s2 = [['Giorno'].concat(pids.map(pname), ['Totale'])].concat(days.map(d => {
+      const row = pids.map(pid => H(list.filter(s => s.projectId === pid && dayOf(s.start) === d).reduce((x,s)=>x+dur(s),0)));
+      return [parse(d)].concat(row, [Math.round(row.reduce((x,v)=>x+v,0)*100)/100]);
+    }));
+    const tot = list.reduce((x,s)=>x+dur(s),0);
+    const s3 = [['Progetto','Cliente','Ore','% sul totale']].concat(pids.map(pid => {
+      const v = list.filter(s => s.projectId === pid).reduce((x,s)=>x+dur(s),0);
+      return [pname(pid), P[pid] ? (P[pid].client||'') : '', H(v), Math.round(v/tot*1000)/10];
+    }).sort((x,y)=>y[2]-x[2]));
+    s3.push(['Totale','',H(tot),100]);
+    const wb = XLSX.utils.book_new();
+    const add = (rows, name, widths) => { const ws = XLSX.utils.aoa_to_sheet(rows, {cellDates:true, dateNF:'dd/mm/yyyy'}); ws['!cols'] = widths.map(w => ({wch:w})); XLSX.utils.book_append_sheet(wb, ws, name); };
+    add(s1, 'Sessioni', [12,8,8,12,16,20,48]);
+    add(s2, 'Ore per giorno', [12].concat(pids.map(()=>14), [10]));
+    add(s3, 'Ore per progetto', [18,20,10,12]);
+    XLSX.writeFile(wb, 'Tempi ' + a + ' - ' + b + '.xlsx');
+    toast('File Excel scaricato');
+  }
+
+
+  /* ---------- Assistente AI (comandi a voce o scritti) ---------- */
+  const AI = { status:null, busy:false, result:null, listening:false, rec:null, micBlocked:false };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  async function loadAI(){
+    if (!GAS) { AI.status = {hasKey:false, offline:true}; renderAI(); return; }
+    try { AI.status = JSON.parse(await call('aiStatus')); } catch(e){ AI.status = {hasKey:false, error:errMsg(e)}; }
+    renderAI();
+  }
+
+  function aiState(){
+    const P = projById(), lim = iso(new Date(Date.now() - 14*864e5)), r = running();
+    const n = new Date();
+    const weekStart = iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay()+6)%7)));
+    const hours = {};
+    (D.sessions||[]).forEach(s => { if (dayOf(s.start) >= weekStart) hours[s.projectId] = Math.round(((hours[s.projectId]||0) + dur(s)/36e5)*100)/100; });
+    return JSON.stringify({
+      oggi: TODAY, giorno: new Date().toLocaleDateString('it-IT',{weekday:'long'}),
+      progetti: D.projects.map(p => ({id:p.id, nome:p.name, cliente:p.client||''})),
+      attivita: D.tasks.filter(t => P[t.projectId] && (!t.done || (t.doneAt||'') >= lim))
+        .map(t => ({id:t.id, progetto:t.projectId, titolo:t.title, scadenza:t.date||'', fatta:!!t.done, chiusaIl:t.doneAt||undefined})),
+      inCorso: r ? {taskId:r.taskId, da:clock(r.start)} : null,
+      listaOggi: todayItems().items.map(t => t.id),
+      oreQuestaSettimana: Object.keys(hours).map(id => ({progetto:id, ore:hours[id]}))
+    });
+  }
+
+  function projByName(name){
+    const k = String(name||'').trim().toLowerCase();
+    return D.projects.find(p => p.name.toLowerCase() === k) || null;
+  }
+  const okDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s||'') && !isNaN(parse(s));
+
+  // Spiega un'azione in italiano e controlla che si possa fare
+  function describe(a){
+    const P = projById(), t = a.taskId ? findTask(a.taskId) : null;
+    const tname = t ? '«'+esc(t.title)+'» ('+esc(P[t.projectId] ? P[t.projectId].name : '')+')' : '';
+    const needT = () => t ? null : 'attività non trovata';
+    switch (a.type) {
+      case 'add_task': {
+        const p = a.projectId ? P[a.projectId] : projByName(a.projectName);
+        if (!a.title) return {err:'manca il nome dell’attività'};
+        if (a.date && !okDate(a.date)) return {err:'data non valida'};
+        const pn = p ? p.name : (a.projectName ? a.projectName + ' (nuovo progetto)' : null);
+        if (!pn) return {err:'progetto non indicato'};
+        return {text:'Aggiungi «'+esc(a.title)+'» a <b>'+esc(pn)+'</b>' + (a.date ? ' · scadenza '+esc(fmtShort(a.date)) : ' · senza scadenza')};
+      }
+      case 'complete_task': return needT() ? {err:needT()} : {text:'Segna come fatta '+tname};
+      case 'reopen_task': return needT() ? {err:needT()} : {text:'Riapri '+tname};
+      case 'delete_task': return needT() ? {err:needT()} : {text:'<b class="danger-t">Elimina</b> '+tname, danger:true};
+      case 'set_date':
+        if (needT()) return {err:needT()};
+        if (a.date && !okDate(a.date)) return {err:'data non valida'};
+        return {text:'Sposta '+tname+' → '+(a.date ? '<b>'+esc(fmtShort(a.date))+'</b>' : '<b>senza scadenza</b>')};
+      case 'rename_task': return needT() ? {err:needT()} : (a.title ? {text:'Rinomina '+tname+' in «'+esc(a.title)+'»'} : {err:'manca il nuovo nome'});
+      case 'rename_project': { const p = P[a.projectId]; return !p ? {err:'progetto non trovato'} : (a.title || a.projectName) ? {text:'Rinomina il progetto <b>'+esc(p.name)+'</b> in «'+esc(a.title || a.projectName)+'»'} : {err:'manca il nuovo nome'}; }
+      case 'add_project': return a.projectName ? (projByName(a.projectName) ? {err:'esiste già un progetto con questo nome'} : {text:'Crea il progetto <b>'+esc(a.projectName)+'</b>'+(a.client ? ' · '+esc(a.client) : '')}) : {err:'manca il nome del progetto'};
+      case 'start_timer': return needT() ? {err:needT()} : {text:'Avvia il cronometro su '+tname};
+      case 'stop_timer': return running() ? {text:'Ferma il cronometro in corso'} : {err:'nessun cronometro in corso'};
+      case 'add_to_today': return needT() ? {err:needT()} : {text:'Aggiungi alla giornata di oggi '+tname};
+      default: return {err:'azione sconosciuta'};
+    }
+  }
+
+  function newProject(name, client){
+    const used = D.projects.map(p => p.color);
+    let c = D.projects.length % PALETTE; for (let i=0;i<PALETTE;i++){ if (!used.includes(i)) { c=i; break; } }
+    const p = {id:newId(), name:String(name).trim(), client:client||'', color:c, createdAt:Date.now()};
+    D.projects.push(p); return p;
+  }
+
+  function applyActions(list){
+    let n = 0;
+    list.forEach(a => {
+      const t = a.taskId ? findTask(a.taskId) : null;
+      switch (a.type) {
+        case 'add_task': {
+          let p = a.projectId ? D.projects.find(x => x.id === a.projectId) : projByName(a.projectName);
+          if (!p) p = newProject(a.projectName);
+          D.tasks.push({id:newId(), projectId:p.id, title:a.title.trim(), date:a.date||'', done:false, createdAt:Date.now()}); n++; break; }
+        case 'complete_task': setDone(t, true); n++; break;
+        case 'reopen_task': setDone(t, false); n++; break;
+        case 'delete_task': D.tasks = D.tasks.filter(x => x.id !== t.id); n++; break;
+        case 'set_date':
+          t.date = a.date || '';
+          if ((!t.date || t.date > TODAY) && D.dayPlan && D.dayPlan[TODAY]) D.dayPlan[TODAY] = D.dayPlan[TODAY].filter(x => x !== t.id);
+          n++; break;
+        case 'rename_task': t.title = a.title.trim(); n++; break;
+        case 'rename_project': { const p = D.projects.find(x => x.id === a.projectId); p.name = (a.title || a.projectName).trim(); n++; break; }
+        case 'add_project': newProject(a.projectName, a.client); n++; break;
+        case 'start_timer': {
+          const r = running(), now = Date.now();
+          if (r && r.taskId === t.id) break;
+          if (r) r.end = now;
+          D.sessions = D.sessions || [];
+          D.sessions.push({ id:newId(), taskId:t.id, projectId:t.projectId, title:t.title, start:now, end:null }); n++; break; }
+        case 'stop_timer': { const r = running(); if (r) { r.end = Date.now(); n++; } break; }
+        case 'add_to_today': {
+          D.dayPlan = D.dayPlan || {};
+          const plan = (D.dayPlan[TODAY] = (D.dayPlan[TODAY] || []).slice());
+          todayItems().items.forEach(x => { if (!plan.includes(x.id)) plan.push(x.id); });
+          if (!plan.includes(t.id)) plan.push(t.id); n++; break; }
+      }
+    });
+    if (n) commit();
+    return n;
+  }
+
+  function renderAI(){
+    const box = $('ai'); if (!box) return;
+    const s = AI.status;
+    if (!s) { box.innerHTML = '<div class="muted">Assistente in caricamento…</div>'; return; }
+    if (s.offline) { box.innerHTML = '<div class="muted">L’assistente funziona quando l’app è collegata al motore.</div>'; return; }
+    if (!s.hasKey) {
+      box.innerHTML = '<div class="aisetup"><b class="rtitle">Attiva l’assistente</b>' +
+        '<span>Serve una chiave gratuita di Gemini. Aprila da <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <i>Create API key</i>, copiala e incollala qui.</span>' +
+        (s.error ? '<span class="aierr">'+esc(s.error)+'</span>' : '') +
+        '<form id="ai-keyform" class="aikey"><input class="field" id="ai-key" type="password" autocomplete="off" placeholder="Incolla la chiave (inizia con AIza…)" aria-label="Chiave Gemini">' +
+        '<button class="btn small primary" type="submit">Salva chiave</button></form></div>';
+      return;
+    }
+    const mic = SR && !AI.micBlocked;
+    const r = AI.result;
+    let res = '';
+    if (AI.busy) res = '<div class="aires"><span class="aispin"></span> Sto pensando…</div>';
+    else if (r && r.error) res = '<div class="aires err">'+esc(r.error)+'</div>';
+    else if (r) {
+      const rows = r.actions.map((a, i) => { const d = describe(a); a._ok = !d.err;
+        return '<li class="'+(d.err?'bad':'')+(d.danger?' danger':'')+'">' + (d.err
+          ? '<span class="x">✕</span><span>Non posso: '+esc(d.err)+' <small>('+esc(a.type)+')</small></span>'
+          : '<input type="checkbox" id="aia-'+i+'" data-aia="'+i+'" checked><label for="aia-'+i+'">'+d.text+'</label>') + '</li>'; }).join('');
+      const can = r.actions.some(a => a._ok);
+      res = '<div class="aires">' + (r.reply ? '<p class="aireply">'+esc(r.reply)+'</p>' : '') +
+        (rows ? '<ul class="aiact">'+rows+'</ul>' : '') +
+        '<div class="aibtns">' + (can ? '<button type="button" class="btn small primary" data-ai="ok">Conferma</button>' : '') +
+        '<button type="button" class="btn small" data-ai="cancel">'+(can ? 'Annulla' : 'Chiudi')+'</button></div></div>';
+    }
+    const keep = $('ai-text') ? $('ai-text').value : '';
+    box.innerHTML = '<form id="ai-form" class="aiform">' +
+      (mic ? '<button type="button" class="micbtn'+(AI.listening?' on':'')+'" id="ai-mic" aria-label="'+(AI.listening?'Ferma la dettatura':'Detta un comando')+'" title="Detta un comando"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12z" fill="currentColor"/></svg></button>' : '') +
+      '<input class="field aiinput" id="ai-text" autocomplete="off" placeholder="'+(AI.listening ? 'Ti ascolto…' : 'Dimmi cosa fare, es. «aggiungi a Benetti revisione cabina armatore per venerdì»')+'" aria-label="Comando per l’assistente"'+(AI.busy?' disabled':'')+'>' +
+      '<button class="btn primary" type="submit"'+(AI.busy?' disabled':'')+'>Invia</button></form>' +
+      (!mic ? '<div class="aihint">Per dettare usa il microfono della tastiera (sul PC: <b>Win + H</b>).</div>' : '') + res;
+    if (keep) $('ai-text').value = keep;
+  }
+
+  async function sendAI(text){
+    text = String(text||'').trim(); if (!text || AI.busy) return;
+    AI.busy = true; AI.result = null; renderAI(); $('ai-text').value = text;
+    try { AI.result = JSON.parse(await call('aiCommand', text, aiState())); AI.lastText = text; }
+    catch(e){ AI.result = {error: errMsg(e)}; if (/chiave/i.test(errMsg(e)) && /valida|Manca/i.test(errMsg(e))) { AI.status = {hasKey:false, error:errMsg(e)}; } }
+    AI.busy = false; renderAI();
+  }
+
+  function startMic(){
+    if (!SR) return;
+    if (AI.listening && AI.rec) { AI.rec.stop(); return; }
+    const rec = new SR(); AI.rec = rec;
+    rec.lang = 'it-IT'; rec.interimResults = true; rec.continuous = false;
+    let finalText = '';
+    rec.onresult = e => {
+      let txt = ''; for (let i = 0; i < e.results.length; i++) { txt += e.results[i][0].transcript; if (e.results[i].isFinal) finalText = txt; }
+      const inp = $('ai-text'); if (inp) inp.value = txt;
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture') {
+        AI.micBlocked = true; toast('Il microfono non è disponibile qui: detta con la tastiera (sul PC Win + H).');
+      } else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Dettatura interrotta: ' + e.error);
+    };
+    rec.onend = () => { AI.listening = false; renderAI(); const v = finalText || ($('ai-text') ? $('ai-text').value : ''); if (v.trim()) sendAI(v); };
+    try { rec.start(); AI.listening = true; AI.result = null; renderAI(); }
+    catch(_){ AI.micBlocked = true; renderAI(); }
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button'); if (!b) return;
+    if (b.id === 'ai-mic') { startMic(); return; }
+    if (b.dataset.ai === 'cancel') { AI.result = null; renderAI(); return; }
+    if (b.dataset.ai === 'ok' && AI.result && AI.result.actions) {
+      const chosen = AI.result.actions.filter((a, i) => a._ok && (!$('aia-'+i) || $('aia-'+i).checked));
+      const n = applyActions(chosen);
+      AI.result = null; const inp = $('ai-text'); if (inp) inp.value = '';
+      renderAI(); toast(n ? 'Fatto: ' + n + (n === 1 ? ' modifica' : ' modifiche') : 'Nessuna modifica');
+    }
+  });
+  document.addEventListener('submit', async e => {
+    if (e.target.id === 'ai-form') { e.preventDefault(); sendAI($('ai-text').value); }
+    if (e.target.id === 'ai-keyform') {
+      e.preventDefault();
+      const k = $('ai-key').value.trim(); if (!k) return;
+      try { AI.status = JSON.parse(await call('setGeminiKey', k)); toast('Chiave salvata: l’assistente è pronto'); }
+      catch(err){ AI.status = {hasKey:false, error:errMsg(err)}; }
+      renderAI();
+    }
+  }, true);
+
+
+  /* ---------- Collegamento e impostazioni ---------- */
+  function showSetup(err, typedUrl){
+    const el = $('setup'); el.hidden = false;
+    el.innerHTML = '<div class="setupcard"><h2>Collega l’app</h2>' +
+      '<p>Inserisci l’indirizzo del motore (l’URL dell’app web di Apps Script che finisce con <b>/exec</b>) e la chiave creata con <b>creaChiaveApp</b>.</p>' +
+      (err ? '<p class="aierr">'+esc(err)+'</p>' : '') +
+      '<form id="setup-form" class="setupform">' +
+      '<label for="cfg-url">Indirizzo del motore</label><input class="field" id="cfg-url" type="url" required placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(typedUrl || (CFG && CFG.url) || '')+'">' +
+      '<label for="cfg-key">Chiave dell’app</label><input class="field" id="cfg-key" type="password" required autocomplete="off" placeholder="Incolla la chiave">' +
+      '<button class="btn primary" type="submit">Collega</button></form>' +
+      '<p class="muted">Hai già collegato un altro dispositivo? Lì apri <b>⚙ Impostazioni → Collega un altro dispositivo</b> e inquadra il codice QR con questo telefono.</p></div>';
+  }
+  document.addEventListener('submit', async e => {
+    if (e.target.id !== 'setup-form') return;
+    e.preventDefault(); e.stopPropagation();
+    const url = $('cfg-url').value.trim(), token = $('cfg-key').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(url)) { showSetup('L’indirizzo deve essere quello dell’app web di Apps Script e finire con /exec.', url); return; }
+    const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Verifico…';
+    try {
+      const r = await fetch(url, {method:'POST', redirect:'follow', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn:'aiStatus', args:[], token})});
+      const j = await r.json(); if (j.error) throw new Error(j.error);
+      localStorage.setItem(CFG_KEY, JSON.stringify({url, token}));
+      location.reload();
+    } catch(err){ showSetup('Collegamento non riuscito: ' + errMsg(err), url); }
+  }, true);
+
+  function openSettings(){
+    const el = $('settings'); el.hidden = false;
+    const link = location.origin + location.pathname + '#u=' + encodeURIComponent(CFG.url) + '&k=' + encodeURIComponent(CFG.token);
+    el.innerHTML = '<div class="setupcard"><div class="sethead"><h2>Impostazioni</h2><button type="button" class="iconbtn" data-set="close" aria-label="Chiudi">✕</button></div>' +
+      '<h3>Collega un altro dispositivo</h3><p>Inquadra questo codice con la fotocamera del telefono e apri il link in Chrome: l’app si collega da sola. Non mostrare il codice ad altri: contiene la tua chiave.</p>' +
+      '<div class="qr" id="qr"></div>' +
+      '<details><summary>Mostra il link</summary><input class="field" id="cfg-link" readonly value="'+esc(link)+'"><button type="button" class="btn small" data-set="copy">Copia link</button></details>' +
+      '<h3>Questo dispositivo</h3><p class="muted">Motore: '+esc(CFG.url.replace(/^https:\/\//,'').slice(0,60))+'…</p>' +
+      '<button type="button" class="btn small" data-set="unlink">Scollega questo dispositivo</button></div>';
+    try { if (window.QRCode) new QRCode($('qr'), {text:link, width:220, height:220, correctLevel:QRCode.CorrectLevel.L}); else $('qr').textContent = 'Codice QR non disponibile offline: usa il link.'; }
+    catch(_){ $('qr').textContent = 'Codice QR non disponibile: usa il link.'; }
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('button'); if (!b) return;
+    if (b.id === 'btn-settings') { if (GAS) openSettings(); else showSetup(); return; }
+    const a = b.dataset.set; if (!a) return;
+    if (a === 'close') { $('settings').hidden = true; $('settings').innerHTML = ''; }
+    if (a === 'copy') { const i = $('cfg-link'); try { await navigator.clipboard.writeText(i.value); toast('Link copiato'); } catch(_){ i.select(); } }
+    if (a === 'unlink') { if (b.dataset.sure) { try { localStorage.removeItem(CFG_KEY); } catch(_){ } location.reload(); } else { b.dataset.sure = '1'; b.textContent = 'Conferma: scollega'; } }
+  });
+
+  /* ---------- Modifiche ---------- */
+  document.addEventListener('change', e => {
+    const el = e.target, id = el.dataset && el.dataset.id;
+    if (el.id === 'hide-done') { UI.hideDone = el.checked; try{localStorage.setItem('cs-hide', el.checked?'1':'0');}catch(_){ } renderProjects(); return; }
+    if (el.id === 'hist-proj') { UI.histProj = el.value; renderHistory(); return; }
+    if (el.id === 't-from' || el.id === 't-to') { if (el.value) { UI[el.id === 't-from' ? 'tFrom' : 'tTo'] = el.value; if (UI.tFrom > UI.tTo) { const x = UI.tFrom; UI.tFrom = UI.tTo; UI.tTo = x; } renderTime(); } return; }
+    if (el.dataset && el.dataset.sess) {
+      const s = (D.sessions||[]).find(x => x.id === el.dataset.id); if (!s || !el.value) return;
+      const [hh, mm] = el.value.split(':').map(Number), base = new Date(s.start);
+      const v = new Date(base.getFullYear(), base.getMonth(), base.getDate(), hh, mm).getTime();
+      const ns = el.dataset.sess === 'start' ? v : s.start, ne = el.dataset.sess === 'end' ? v : s.end;
+      if (ne && ne <= ns) { toast('La fine deve essere dopo l’inizio.'); renderTime(); return; }
+      s.start = ns; if (s.end) s.end = ne; commit(); return;
+    }
+    if (el.id === 'rep-date') { UI.repDate = el.value; const r = $('rep-range'); if (r) r.textContent = weekLabel(el.value); return; }
+    if (el.id === 'oggi-add') { if (el.value) { const plan = (D.dayPlan[TODAY] = (D.dayPlan[TODAY] || []).slice()); const openIds = [...document.querySelectorAll('#olist .oitem')].map(x=>x.dataset.id); openIds.forEach(id => { if (!plan.includes(id)) plan.push(id); }); plan.push(el.value); commit(); toast('Aggiunta alla giornata'); } return; }
+    if (!id) return;
+    if (el.dataset.act === 'pname' || el.dataset.act === 'pclient') {
+      const p = D.projects.find(x => x.id === id); if (!p) return;
+      const v = el.value.trim();
+      if (el.dataset.act === 'pname') { if (v && v !== p.name) { p.name = v; commit(); toast('Progetto rinominato'); } else el.value = p.name; }
+      else if (v !== (p.client||'')) { p.client = v; commit(); }
+      return;
+    }
+    const t = findTask(id); if (!t) return;
+    if (el.dataset.act === 'toggle') { setDone(t, el.checked); commit(); if (el.checked) toast('Chiusa il ' + fmtNum(t.doneAt) + ' · la trovi nello Storico'); }
+    if (el.dataset.act === 'date' && el.value !== (t.date||'')) {
+      t.date = el.value;
+      // se la scadenza va oltre oggi, l'attività esce dalla giornata
+      if ((!el.value || el.value > TODAY) && D.dayPlan && D.dayPlan[TODAY]) D.dayPlan[TODAY] = D.dayPlan[TODAY].filter(x => x !== t.id);
+      commit();
+      toast(el.value ? 'Scadenza spostata a ' + fmtShort(el.value) : 'Scadenza rimossa');
+    }
+    if (el.dataset.act === 'doneAt' && el.value && el.value !== t.doneAt) { t.doneAt = el.value; commit(); }
+    if (el.dataset.act === 'title') { const v = el.value.trim(); if (v && v !== t.title) { t.title = v; commit(); } else el.value = t.title; }
+  });
+  document.addEventListener('input', e => { if (e.target.id === 'hist-q') { UI.histQ = e.target.value; renderHistory(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && (e.target.classList.contains('ttitle') || e.target.classList.contains('pinput'))) e.target.blur(); });
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.view) { UI.view = b.dataset.view; render(); if (UI.view === 'hist' && !UI.report) loadReport(); return; }
+    if (b.dataset.rep) { reportAction(b.dataset.rep, b); return; }
+    if (b.dataset.period) { UI.tPeriod = b.dataset.period; if (UI.tPeriod === 'custom' && !UI.tFrom) { const n=new Date(); UI.tFrom = iso(new Date(n.getFullYear(), n.getMonth(), 1)); UI.tTo = TODAY; } renderTime(); return; }
+    if (b.id === 'btn-xlsx') { exportExcel(); return; }
+    if (b.dataset.act === 'start') { startTask(b.dataset.id); return; }
+    if (b.dataset.act === 'stop') { stopRunning(); return; }
+    if (b.dataset.act === 'del-sess') { D.sessions = D.sessions.filter(s => s.id !== b.dataset.id); commit(); toast('Sessione eliminata'); return; }
+    if (b.dataset.data === 'resync') { resync(); return; }
+    if (b.dataset.data === 'restore') { $('restore-input').click(); return; }
+    if (b.dataset.day) { UI.selected = b.dataset.day; renderCalendar(); renderDay(); return; }
+    const act = b.dataset.act, id = b.dataset.id;
+    if (act === 'toggle-done-proj') { const p = D.projects.find(x => x.id === id); if (p) { p.hideDone = !p.hideDone; commit(); } return; }
+    if (act === 'unplan') { D.dayPlan[TODAY] = (D.dayPlan[TODAY]||[]).filter(x => x !== id); commit(); return; }
+    if (act === 'reopen') { const t = findTask(id); if (t) { setDone(t, false); commit(); toast('Attività riaperta'); } }
+    if (act === 'del-task') { D.tasks = D.tasks.filter(t => t.id !== id); commit(); toast('Attività eliminata'); }
+    if (act === 'del-proj') {
+      if (UI.confirmDel !== id) { UI.confirmDel = id; renderProjects(); setTimeout(() => { if (UI.confirmDel === id) { UI.confirmDel = null; renderProjects(); } }, 4000); return; }
+      UI.confirmDel = null;
+      D.tasks = D.tasks.filter(t => t.projectId !== id);
+      D.projects = D.projects.filter(p => p.id !== id);
+      commit(); toast('Progetto eliminato');
+    }
+  });
+
+  async function resync(){
+    if (pending || saving) { toast('Attendi il salvataggio in corso, poi riprova.'); return; }
+    setSync('saving', 'Riallineamento di Google Calendar in corso…');
+    try { const r = JSON.parse(await call('resyncCalendar')); D.savedAt = r.savedAt || D.savedAt;
+      setSync(r.calendarError ? 'warn' : 'ok', r.calendarError ? 'Riallineamento non completo: ' + r.calendarError : 'Calendario riallineato'); }
+    catch(e){ setSync('err', 'Riallineamento non riuscito: ' + errMsg(e)); }
+  }
+
+  $('restore-input').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!Array.isArray(d.projects) || !Array.isArray(d.tasks)) throw 0;
+      d.tasks.forEach(t => { if (t.done && !t.doneAt) t.doneAt = TODAY; });
+      D = {projects:d.projects, tasks:d.tasks, dayPlan:d.dayPlan||{}, sessions:d.sessions||[], savedAt:0};
+      commit(); toast('Backup importato: ora sostituisce i dati precedenti');
+    } catch(_){ toast('Il file scelto non è un backup dei progetti.'); }
+  });
+
+  document.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = e.target;
+    if (f.id === 'manual') {
+      const t = findTask($('m-task').value), day = $('m-day').value, a = $('m-start').value, b2 = $('m-end').value;
+      if (!t || !day || !a || !b2) { toast('Compila attività, giorno, inizio e fine.'); return; }
+      const mk = hm => { const [h,m] = hm.split(':').map(Number), d = parse(day); d.setHours(h, m, 0, 0); return d.getTime(); };
+      const st = mk(a), en = mk(b2);
+      if (en <= st) { toast('La fine deve essere dopo l’inizio.'); return; }
+      D.sessions = D.sessions || [];
+      D.sessions.push({ id:newId(), taskId:t.id, projectId:t.projectId, title:t.title, start:st, end:en });
+      commit(); toast('Tempo aggiunto: ' + hLabel(en - st));
+      return;
+    }
+    if (f.id === 'newproj') {
+      const name = $('np-name').value.trim(); if (!name) return;
+      const client = $('np-client').value.trim();
+      const used = D.projects.map(p => p.color);
+      let c = D.projects.length % PALETTE; for (let i=0;i<PALETTE;i++){ if (!used.includes(i)) { c=i; break; } }
+      D.projects.push({id:newId(), name, client, color:c, createdAt:Date.now()});
+      commit(); toast('Progetto creato');
+      $('np-name').value=''; $('np-client').value=''; f.hidden = true;
+      return;
+    }
+    if (f.classList.contains('addtask')) {
+      const pid = f.dataset.pid, ti = $('add-'+pid+'-t'), di = $('add-'+pid+'-d');
+      const title = ti.value.trim(); if (!title) return;
+      D.tasks.push({id:newId(), projectId:pid, title, date:di.value, done:false, createdAt:Date.now()});
+      ti.value=''; di.value='';
+      commit(); $('add-'+pid+'-t').focus();
+    }
+  });
+
+  $('btn-newproj').addEventListener('click', () => { if (UI.view !== 'plan') { UI.view = 'plan'; render(); } const f=$('newproj'); f.hidden=!f.hidden; if(!f.hidden) $('np-name').focus(); });
+  $('prev').addEventListener('click', () => { UI.month = new Date(UI.month.getFullYear(), UI.month.getMonth()-1, 1); renderCalendar(); });
+  $('next').addEventListener('click', () => { UI.month = new Date(UI.month.getFullYear(), UI.month.getMonth()+1, 1); renderCalendar(); });
+  $('todaybtn').addEventListener('click', () => { const n=new Date(); UI.month = new Date(n.getFullYear(), n.getMonth(), 1); UI.selected = TODAY; renderCalendar(); renderDay(); });
+
+  $('hide-done').checked = UI.hideDone;
+  render();
+  load(false);
+  loadAI();
+})();
+</script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
